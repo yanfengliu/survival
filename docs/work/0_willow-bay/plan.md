@@ -1,9 +1,9 @@
 # Build a playable island village
 
-Status: blocked
+Status: complete
 Owner: Codex
 Created: 2026-12-12
-Updated: 2026-12-12
+Updated: 2026-12-13
 
 ## Problem and outcome
 
@@ -35,4 +35,4 @@ The local game and tests are complete at `9450b05c4ca282cbc89bf3461a05252e10dbd8
 
 Both command-line readers were unavailable in [round 0](reviews/0_implementation.md). An independent review found two defects in [round 1](reviews/1_integration.md), and [round 2](reviews/2_integration.md) approved both repairs.
 
-Only remote delivery is blocked. Automatic approval review denied the push to the default branch because the user had not explicitly authorized it. Changes remain on local main. The integration owner can push after explicit authorization and then check the remote revision and any CI results.
+On 2026-12-13 the owner authorized pushing the nine game commits through `cfb4d3e572c032a2e0a73e174631ec8c5bd2eb9f2a72b5a1c56775ae059b3ee8` together with the fleet instructions. The revised icons and game passed all 14 Node tests and the Chromium playthrough. [Round 3](reviews/3_integration.md) covers the outgoing files and membership checks.
