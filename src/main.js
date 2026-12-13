@@ -1,0 +1,15 @@
+import {renderer} from './renderer.js';
+import {createWorld} from './world.js';
+import {terrain,woodland,roads} from './landscape.js';
+const canvas=document.getElementById('scene');
+canvas.width=innerWidth;canvas.height=innerHeight;
+const gpu=renderer(canvas), world=createWorld();
+gpu.upload('ground',terrain());
+gpu.upload('paths',roads(world.paths));
+const {m,soft}=woodland(world.nodes);
+gpu.upload('trees',m,true);
+gpu.upload('contact',soft,false,true);
+const camera={x:0,z:0,width:28,height:28*innerHeight/innerWidth,yaw:0,pitch:.69};
+window.advanceTime=()=>gpu.render(camera,0);
+window.render_game_to_text=()=>JSON.stringify({camera,nodes:world.nodes.length});
+window.advanceTime();

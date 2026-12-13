@@ -72,6 +72,7 @@ export function createWorld() {
   for (let i = 0; i < 1900; i++) {
     const x = rng() * 56 - 28, z = rng() * 44 - 31;
     if (land(x, z) < .82) continue;
+    if (Math.hypot(x + 11.5, z + 5) < 3.45 || Math.hypot(x - 6, z + 8) < 3.45) continue;
     const size = .62 + rng() * .84;
     if (x > -11.95 && x < 12 && z > -6.5 && z < 8.61) continue;
     if (Math.sin(x * .57 + .36 * z) + Math.cos(z * .74) > 1.08 && rng() < .88) continue;
