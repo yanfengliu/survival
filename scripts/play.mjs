@@ -7,7 +7,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch(
   process.platform === 'darwin' ? { channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu'] } : {},
 );
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => {
   errors.push(e.message);
@@ -76,6 +77,19 @@ try {
   await press('Space');
   await advance(8400);
   await shot('building');
+  const site = (await state()).buildings.find((b) => b.progress > 0 && b.progress < 1);
+  assert.ok(site, 'a builder should be on site');
+  await click(site.pixel.x, site.pixel.y);
+  const cancel = await page.locator('[data-action="confirm"]').boundingBox();
+  await page.mouse.move(cancel.x + cancel.width / 2, cancel.y + cancel.height / 2);
+  await page.mouse.down();
+  const percent = await page.locator('#completion').textContent();
+  await advance(150);
+  assert.notEqual(await page.locator('#completion').textContent(), percent);
+  await page.waitForTimeout(100);
+  await page.mouse.up();
+  assert.equal((await state()).mode, 'confirm');
+  await button('close');
   await advance(13000);
   await button('speed0');
   const built = await state();
@@ -153,6 +167,7 @@ try {
   await button('sound');
   await button('restart');
   await button('reset');
+  assert.equal(await page.locator('#toast').isVisible(), false);
   assert.equal((await state()).day, 1);
   assert.equal((await state()).buildings.length, 8);
   assert.equal((await state()).won, false);
@@ -166,6 +181,25 @@ try {
   await page.setViewportSize({ width: 1024, height: 640 });
   await button('settings');
   await shot('settings');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await button('close');
+  await button('speed0');
+  await advance(4000);
+  const stale = await context.newPage();
+  await stale.goto(page.url());
+  await stale.locator('[data-action="speed0"]').click();
+  await page.bringToFront();
+  await place('cottage', 179, 200);
+  await stale.bringToFront();
+  await stale.locator('[data-action="reload"]').waitFor({ timeout: 3000 });
+  await stale.evaluate(() => window.advanceTime(5000));
+  await stale.reload();
+  await stale.waitForFunction(() => !!window.render_game_to_text);
+  assert.equal(await stale.evaluate(() => JSON.parse(window.render_game_to_text()).buildings.length), 9);
+  await stale.close();
+  await page.reload();
+  await ready();
+  assert.equal((await state()).buildings.length, 9);
   assert.deepEqual(errors, []);
   console.log('Playthrough complete');
 } finally {

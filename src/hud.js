@@ -67,6 +67,14 @@ export function hud() {
       $('panel').innerHTML = lastPanel = content;
       if (scroll && ui.panel === 'village') $('panel').querySelector('.roster').scrollTop = scroll;
     }
+    if (ui.panel === 'detail' && ui.selected?.progress < 1) {
+      // Keep the inspector buttons mounted throughout a click, even at 4× speed.
+      const who = s.villagers.find((v) => v.target === ui.selected.id);
+      const percent = Math.floor(100 * ui.selected.progress) + '%';
+      $('builder').textContent = who ? 'Builder · ' + who.name : 'Waiting for a builder';
+      $('completion').textContent = percent;
+      $('progress').style.width = percent;
+    }
     const help = hint(ui);
     if (help !== lastHint) {
       $('instruction').innerHTML = lastHint = help;

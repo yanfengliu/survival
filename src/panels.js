@@ -8,8 +8,6 @@ const line = (a, b, cls = '') =>
 const heading = (name) =>
   '<header><h2>' + name + '</h2><button class="close" data-action="close" aria-label="Close">×</button></header>';
 const p = (text) => '<p>' + text + '</p>';
-const meter = (v, max) =>
-  '<div class="ticks"><span style="width:' + Math.min(100, (v / max) * 100) + '%"></span></div>';
 export const catalog = ['cottage', 'farm', 'orchard', 'lumber', 'quarry', 'mill'];
 const names = { tree: 'Tree', berry: 'Berry bush', rock: 'Boulder' };
 export const cost = (t) =>
@@ -88,10 +86,9 @@ function inspect(s, ui) {
   }
   let html = heading(t.name) + p(t.description);
   if (b.progress < 1) {
-    const who = s.villagers.find((v) => v.target === b.id);
     html +=
-      line(who ? 'Builder · ' + who.name : 'Waiting for a builder', Math.floor(100 * b.progress) + '%') +
-      meter(b.progress, 1);
+      '<div class="line"><span id="builder"></span><span id="completion"></span></div>' +
+      '<div class="ticks"><span id="progress"></span></div>';
   } else if (t.max) {
     const team = s.villagers.filter((v) => v.workplace === b.id);
     html +=
@@ -187,6 +184,13 @@ export function panelContent(s, ui) {
           )
           .join('') +
         '</div>'
+      );
+    case 'conflict':
+      return (
+        '<h2>Two villages open</h2>' +
+        p('Another tab saved a different village. This game is paused. Choose which progress to keep.') +
+        command('reload', 'Load the other save', 'primary') +
+        command('replace', 'Overwrite with this village')
       );
     case 'settings':
       return (

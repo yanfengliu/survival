@@ -23,6 +23,7 @@ const camera = new Camera(canvas);
 const update = hud();
 const ui = { panel: '', tool: '', type: '', speed: 1, angle: 0.52, sound: true, saveOK: true };
 const key = 'willow-bay:v1';
+let lastSave = null;
 let s,
   lastSpeed = 1,
   toastTimer,
@@ -43,7 +44,8 @@ function toast(message, time = 2350) {
 
 function restore() {
   try {
-    const save = JSON.parse(localStorage.getItem(key));
+    lastSave = localStorage.getItem(key);
+    const save = JSON.parse(lastSave);
     if (save?.state?.buildings?.length && save.state.villagers?.length) {
       s = save.state;
       ui.sound = save.sound;
@@ -54,12 +56,18 @@ function restore() {
   }
   s ??= start();
 }
-function save() {
+function conflict() {
+  if (ui.panel !== 'conflict') open('conflict');
+  update(s, camera, ui);
+}
+function save(replace = false) {
+  if (ui.panel === 'conflict' && replace !== true) return;
   try {
-    localStorage.setItem(
-      key,
-      JSON.stringify({ state: s, sound: ui.sound, read: !journal.classList.contains('unread') }),
-    );
+    // A background tab can close before it receives the storage event.
+    if (replace !== true && localStorage.getItem(key) !== lastSave) return conflict();
+    const next = JSON.stringify({ state: s, sound: ui.sound, read: !journal.classList.contains('unread') });
+    if (next !== lastSave || replace === true) localStorage.setItem(key, next);
+    lastSave = next;
     ui.saveOK = true;
   } catch {
     if (ui.saveOK) toast('Could not save. Check your browser storage.');
@@ -92,7 +100,7 @@ function chime(frequency = 485, seconds = 0.097) {
   oscillator.stop(now + seconds);
 }
 
-const modal = () => ['settings', 'restart'].includes(ui.panel);
+const modal = () => ['settings', 'restart', 'confirm', 'conflict'].includes(ui.panel);
 function clear() {
   Object.assign(ui, { panel: '', tool: '', type: '', selected: null, hover: null, error: '', drawing: false });
   drag = null;
@@ -136,6 +144,14 @@ function result(message, success) {
 }
 
 function action(id) {
+  if (ui.panel === 'conflict') {
+    if (id === 'reload') location.reload();
+    if (id === 'replace') {
+      save(true);
+      if (ui.saveOK) clear();
+    }
+    return;
+  }
   const b = ui.selected;
   if (id.startsWith('speed')) speed([0, 1, 2, 4][Number(id.slice(-1))]);
   else if (id.startsWith('place-')) {
@@ -168,6 +184,8 @@ function action(id) {
         ui.sound = !ui.sound;
         break;
       case 'reset':
+        clearTimeout(toastTimer);
+        document.getElementById('toast').hidden = true;
         s = start();
         clear();
         camera.home();
@@ -326,7 +344,7 @@ function paint(p) {
 }
 const point = (e) => ({ x: e.clientX, y: e.clientY });
 canvas.addEventListener('pointerdown', (e) => {
-  if (drag) return;
+  if (drag || ui.panel === 'conflict') return;
   canvas.setPointerCapture(e.pointerId);
   pointer = point(e);
   drag = { ...pointer, button: e.button, id: e.pointerId, first: pointer };
@@ -399,7 +417,7 @@ const commands = {
 };
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || ui.panel === 'conflict') return;
   if (e.key === ' ' && e.target.tagName === 'BUTTON') return;
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's', 'q', 'e'].includes(k)) {
     e.preventDefault();
@@ -419,7 +437,15 @@ window.addEventListener('blur', () => {
   ui.drawing = false;
 });
 window.addEventListener('resize', () => camera.resize());
-window.addEventListener('pagehide', save);
+window.addEventListener('storage', (event) => {
+  if (
+    event.storageArea === localStorage &&
+    (event.key === key || event.key === null) &&
+    localStorage.getItem(key) !== lastSave
+  )
+    conflict();
+});
+window.addEventListener('pagehide', () => save());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save();
   last = performance.now();

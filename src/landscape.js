@@ -158,19 +158,18 @@ export function bush(m, x, z, r, col = '74ac42', fruit = false) {
   for (let j = 0; j < 3; j++) {
     const h = r * (j === 1 ? 0.82 : 0.57),
       cx = x + (j - 1) * r * 0.51;
-    m.gem(cx, h * 0.58, z + (j === 1 ? -0.16 : 0), h, h, h, col, 5, j * 1.53);
-    if (fruit)
-      for (let k = 0; k < 3; k++)
-        m.gem(
-          cx + Math.cos(k * 1.95) * h * 0.74,
-          h * (1.2 + k * 0.09),
-          z + h * Math.sin(k * 1.95),
-          0.085,
-          0.091,
-          0.085,
-          'e73922',
-          5,
-        );
+    const cz = z + (j === 1 ? -0.16 : 0),
+      phase = j * 1.53;
+    m.gem(cx, h * 0.58, cz, h, h, h, col, 5, phase);
+    // Put the fruit along the edges from the crown to its upper ring.
+    if (fruit) {
+      for (let k = 0; k < 3; k++) {
+        const a = phase + Math.PI / 5 + (k * 2 * TAU) / 5;
+        const t = 0.5 + k * 0.18;
+        const r = h * 0.87 * t;
+        m.gem(cx + Math.cos(a) * r, h * (1.58 - 0.47 * t), cz + Math.sin(a) * r, 0.085, 0.091, 0.085, 'e73922', 5);
+      }
+    }
   }
 }
 
