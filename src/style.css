@@ -2,7 +2,7 @@
   color-scheme: light;
   --ink: #462e26;
   --brown: #70523a;
-  --paper: #fff5d8;
+  --paper: #fbf2da;
   --line: #57392c;
   --accent: #ffca55;
   --pad: clamp(14px, 1.7vw, 30px);
@@ -84,14 +84,13 @@ button:disabled {
 }
 .plate {
   background: var(--paper);
-  border: 2.5px solid var(--line);
-  border-radius: 22px;
+  border: 2px solid #624832;
+  border-radius: 14px;
   padding: 5px;
   box-shadow:
-    0 3px 0 #ab7443,
-    0 5px 0 var(--line),
-    0 9px 11px #40302240,
-    inset 0 2px 0 #fffeec;
+    0 2px 0 #92683e,
+    0 3px 0 var(--line),
+    0 5px 10px #32272242;
   display: flex;
   align-items: center;
 }
@@ -99,11 +98,7 @@ button:disabled {
   width: 2em;
   height: 2em;
   flex-shrink: 0;
-  filter: drop-shadow(0 1.6px 0 #63331427);
-  transition: transform 0.17s;
-}
-button:hover .icon {
-  transform: translateY(-2px) rotate(-4deg);
+  vertical-align: middle;
 }
 .round {
   border-radius: 50%;
@@ -112,8 +107,8 @@ button:hover .icon {
   padding: 0.46rem;
 }
 .round .icon {
-  width: 100%;
-  height: 100%;
+  width: 92%;
+  height: 92%;
 }
 .round:hover {
   background-color: #ffe6a6;
@@ -126,7 +121,7 @@ button:hover .icon {
 }
 #clock {
   left: var(--pad);
-  border-radius: 32px 19px 19px 32px;
+  border-radius: 32px 14px 14px 32px;
   padding: 0.14rem;
 }
 #clock button {
@@ -139,14 +134,14 @@ button:hover .icon {
   border-radius: 50%;
   display: grid;
   padding: 0.15rem;
-  background: conic-gradient(#ffb534 var(--phase), #d8b782 0);
+  background: conic-gradient(#a35a2a var(--phase), #d7bc8a 0);
 }
 #day-art .icon {
   width: 2.91rem;
   height: 2.91rem;
 }
 .village-name {
-  font-weight: 740;
+  font-weight: 650;
   line-height: 1.12;
   letter-spacing: -0.035em;
   text-align: left;
@@ -155,7 +150,7 @@ button:hover .icon {
 #day {
   display: block;
   font-size: 0.868rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 3px;
   color: #895934;
   letter-spacing: -0.01em;
@@ -169,21 +164,20 @@ button:hover .icon {
 }
 #stock {
   padding: 0.25rem 0.4rem;
-  border-radius: 19px;
   gap: 0.18rem;
 }
 #stock button {
   padding: 0 0.72rem;
   height: 100%;
   gap: 0.44rem;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 1.23rem;
-  font-weight: 740;
-  letter-spacing: -0.045em;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 #stock .icon {
-  width: 2.13rem;
-  height: 2.13rem;
+  width: 2rem;
+  height: 2rem;
 }
 #stock span {
   min-width: 1.4em;
@@ -218,9 +212,8 @@ small {
   border-radius: 50%;
   height: 0.76rem;
   width: 0.76rem;
-  background: #f1653c;
-  border: 2px solid var(--line);
-  box-shadow: inset 1px 2px #ff9e62;
+  background: #ad503b;
+  border: 2px solid var(--paper);
 }
 #tools,
 #speed,
@@ -235,34 +228,31 @@ small {
   width: 5.09rem;
   flex-direction: column;
   height: 4.58rem;
+  border-radius: 8px;
   font-size: 0.932rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
-  gap: 0.19rem;
-  letter-spacing: -0.028em;
+  gap: 0.26rem;
 }
 #tools .icon {
-  width: 2.95rem;
-  height: 2.95rem;
+  width: 2.54rem;
+  height: 2.54rem;
 }
 button.active,
 button.active:hover {
-  background: var(--accent);
-  box-shadow:
-    inset 0 0 0 2px #ac682e,
-    inset 0 -4px 0 #e6a43e;
+  background: #efcf8f;
+  box-shadow: inset 0 0 0 1.5px #976433;
 }
 #speed {
   left: var(--pad);
   gap: 0.11rem;
-  border-radius: 18px;
   padding: 0.285rem;
 }
 #speed button,
 #zoom button {
   width: 2.63rem;
   height: 2.6rem;
-  border-radius: 11px;
+  border-radius: 8px;
 }
 #speed svg {
   height: 1.4rem;
@@ -279,7 +269,6 @@ button.active:hover {
   gap: 0.81rem;
 }
 #zoom {
-  border-radius: 18px;
   padding: 0.27rem;
 }
 #zoom button {

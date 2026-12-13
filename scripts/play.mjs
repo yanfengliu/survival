@@ -47,6 +47,32 @@ async function ready() {
   await page.waitForFunction(() => !!window.render_game_to_text, null, { timeout: 8000 });
   await button('speed0');
 }
+async function checkHudIcons() {
+  await page.evaluate(() => {
+    // Zoom uses text. The remaining controls should each have a visible, unclipped drawing.
+    const buttons = document.querySelectorAll('#hud button:not(#zoom button)');
+    if (!buttons.length) throw new Error('Missing HUD');
+    for (const button of buttons) {
+      const svg = button.querySelector('svg');
+      const shapes = svg?.querySelectorAll('path, circle');
+      if (!shapes?.length || !svg.clientWidth || !svg.clientHeight) {
+        throw new Error('Missing icon for ' + button.dataset.action);
+      }
+      const { width, height } = svg.viewBox.baseVal;
+      for (const shape of shapes) {
+        // A rotated tool can fit even when the corners of its bounding box do not.
+        const local = svg.getScreenCTM().inverse().multiply(shape.getScreenCTM());
+        const length = shape.getTotalLength();
+        for (let i = 0; i <= Math.ceil(length); i++) {
+          const { x, y } = shape.getPointAtLength(i).matrixTransform(local);
+          if (x < -0.01 || y < -0.01 || x > width + 0.01 || y > height + 0.01) {
+            throw new Error('Clipped icon for ' + button.dataset.action);
+          }
+        }
+      }
+    }
+  });
+}
 const building = (s, t) => s.buildings.find((b) => b.type === t);
 try {
   await mkdir('output/play', { recursive: true });
@@ -56,10 +82,16 @@ try {
   assert.equal(before.speed, 0);
   await advance(2100);
   assert.equal((await state()).clock, before.clock);
+  await checkHudIcons();
+  await page.mouse.move(0, 0);
   await shot('opening');
+  await button('food');
+  assert.equal((await state()).mode, 'supplies');
+  await shot('stores');
   await button('journal');
   await shot('goals');
   await button('build');
+  await shot('catalog');
   await button('place-cottage');
   await click(1090, 565);
   assert.match((await state()).error, /inland/);

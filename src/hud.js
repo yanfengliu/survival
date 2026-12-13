@@ -9,21 +9,13 @@ const button = (id, title, content) =>
   '<button data-action="' + id + '" aria-label="' + title + '" title="' + title + '">' + content + '</button>';
 const speeds = ['Pause', 'Play', 'Double speed', 'Quadruple speed'];
 function speedIcon(i) {
-  return (
-    '<svg aria-hidden="true" viewBox="0 0 32 24">' +
-    (i === 0
-      ? '<rect x="8" y="3" width="6" height="18" rx="1.7"/><rect x="18" y="3" width="6" height="18" rx="1.7"/>'
-      : Array.from(
-          { length: i },
-          (_, j) =>
-            '<path transform="translate(' +
-            (16 - (i * 9) / 2 + 9 * j) +
-            ' 0) scale(' +
-            (i === 1 ? 1.3 : 1) +
-            ' 1)" d="M0 4Q0 1 2 3L11 11Q12 12 11 13L2 21Q0 23 0 20Z"/>',
-        ).join('')) +
-    '</svg>'
-  );
+  const symbols = [
+    'M9 4H14V20H9Z M18 4H23V20H18Z',
+    'M11 3L25 12L11 21Z',
+    'M5 4L15 12L5 20Z M17 4L27 12L17 20Z',
+    'M1 4L10 12L1 20Z M11 4L20 12L11 20Z M21 4L30 12L21 20Z',
+  ];
+  return `<svg aria-hidden="true" viewBox="0 0 32 24"><path d="${symbols[i]}"/></svg>`;
 }
 export function hud() {
   $('day-art').innerHTML = icon('day');
