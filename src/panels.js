@@ -6,7 +6,7 @@ const command = (action, label, kind = '') =>
 const line = (a, b, cls = '') =>
   '<div class="line ' + cls + '"><span>' + a + '</span><span>' + b + '</span></div>';
 const heading = (name) =>
-  '<header><h2>' + name + '</h2><button class="close" data-action="close" aria-label="Close">×</button></header>';
+  '<header><h2 id="panel-title">' + name + '</h2><button class="close" data-action="close" aria-label="Close">×</button></header>';
 const p = (text) => '<p>' + text + '</p>';
 export const catalog = ['cottage', 'farm', 'orchard', 'lumber', 'quarry', 'mill'];
 const names = { tree: 'Tree', berry: 'Berry bush', rock: 'Boulder' };
@@ -18,6 +18,11 @@ export const cost = (t) =>
   '</span>' +
   (t.stone ? icon('stone') + '<span>' + t.stone + '</span>' : '') +
   '</span>';
+
+function shortcut(label, ...keys) {
+  const caps = keys.map((k) => '<kbd>' + k + '</kbd>').join(' ');
+  return `<div class="shortcut">${label}<span>${caps}</span></div>`;
+}
 
 function buildMenu(s) {
   const cards = catalog
@@ -129,9 +134,9 @@ export function panelContent(s, ui) {
           .map((g) => {
             const met = s.winterWon || g.value >= g.target;
             return line(
-              (met ? '✓ ' : '') + g.label,
+              g.label,
               met ? 'Done' : g.value + ' / ' + g.target,
-              met ? 'complete' : '',
+              met ? 'goal complete' : 'goal',
             );
           })
           .join('') +
@@ -187,7 +192,7 @@ export function panelContent(s, ui) {
       );
     case 'conflict':
       return (
-        '<h2>Two villages open</h2>' +
+        '<h2 id="panel-title">Two villages open</h2>' +
         p('Another tab saved a different village. This game is paused. Choose which progress to keep.') +
         command('reload', 'Load the other save', 'primary') +
         command('replace', 'Overwrite with this village')
@@ -200,15 +205,17 @@ export function panelContent(s, ui) {
             ? 'Progress saves in this browser.'
             : 'Browser storage unavailable. This game will last until you close the page.',
         ) +
-        line('Sound effects', '<button data-action="sound">' + (ui.sound ? 'On' : 'Off') + '</button>') +
+        line('Sound effects', '<button data-action="sound" aria-label="Sound effects" aria-pressed="' + ui.sound + '">' + (ui.sound ? 'On' : 'Off') + '</button>') +
         line(
-          'Full screen',
-          '<button data-action="fullscreen">' + (document.fullscreenElement ? 'Exit' : 'Enter') + '</button>',
+          'Full screen <kbd>F</kbd>',
+          '<button data-action="fullscreen" aria-label="Toggle full screen">' + (document.fullscreenElement ? 'Exit' : 'Enter') + '</button>',
         ) +
         '<hr>' +
-        p(
-          'Drag to move · Scroll to zoom<br>Q / E to orbit · Home to recenter<br>Space to pause · 1 / 2 / 3 for speed<br>B to build · R to turn a building<br>Esc to close a tool · F for full screen',
-        ) +
+        shortcut('Pan and zoom', 'Drag', 'Scroll') +
+        shortcut('Orbit and recenter', 'Q', 'E', 'Home') +
+        shortcut('Pause and speed', 'Space', '1', '2', '3') +
+        shortcut('Build and rotate', 'B', 'R') +
+        shortcut('Close tool', 'Esc') +
         command('restart', 'Start a new village')
       );
     case 'restart':

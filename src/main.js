@@ -58,7 +58,7 @@ function restore() {
 }
 function conflict() {
   if (ui.panel !== 'conflict') open('conflict');
-  update(s, camera, ui);
+  update(s, camera, ui, currentSpeed());
 }
 function save(replace = false) {
   if (ui.panel === 'conflict' && replace !== true) return;
@@ -101,6 +101,7 @@ function chime(frequency = 485, seconds = 0.097) {
 }
 
 const modal = () => ['settings', 'restart', 'confirm', 'conflict'].includes(ui.panel);
+const currentSpeed = () => (modal() ? 0 : ui.speed);
 function clear() {
   Object.assign(ui, { panel: '', tool: '', type: '', selected: null, hover: null, error: '', drawing: false });
   drag = null;
@@ -293,7 +294,7 @@ function refresh() {
   const canPick = p && !ui.type && !['path', 'erase'].includes(ui.tool) && !modal() && !drag;
   ui.hover = canPick ? pick(p.x, p.y) : null;
   canvas.style.cursor = drag ? 'grabbing' : ui.hover ? 'pointer' : ui.tool ? 'crosshair' : 'grab';
-  update(s, camera, ui);
+  update(s, camera, ui, currentSpeed());
 }
 function click(p) {
   const { x, z } = camera.ground(p.x, p.y);
@@ -460,7 +461,7 @@ function advance(ms) {
     dy = down('s', 'arrowdown') - down('w', 'arrowup');
   camera.pan(dx * ms * 0.502, dy * ms * 0.502);
   camera.yaw += (down('e') - down('q')) * 0.00152 * ms;
-  let seconds = modal() ? 0 : (ms * ui.speed) / 1000;
+  let seconds = (ms * currentSpeed()) / 1000;
   const won = s.won,
     winterWon = s.winterWon;
   while (seconds > 1e-9) {
@@ -528,7 +529,7 @@ window.render_game_to_text = () =>
       day: s.day,
       clock: s.clock,
       dayLength: DAY,
-      speed: modal() ? 0 : ui.speed,
+      speed: currentSpeed(),
       food: s.food,
       wood: s.wood,
       stone: s.stone,

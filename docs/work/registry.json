@@ -4,6 +4,10 @@
     {
       "id": 0,
       "theme": "willow-bay"
+    },
+    {
+      "id": 1,
+      "theme": "interface"
     }
   ]
 }

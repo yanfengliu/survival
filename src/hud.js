@@ -5,8 +5,18 @@ const $ = (id) => document.getElementById(id);
 const actions = (name) => document.querySelector('[data-action="' + name + '"]');
 const supplies = { people: 'Villagers and beds', food: 'Food', wood: 'Wood', stone: 'Stone', happy: 'Happiness' };
 const tools = { build: 'Build', gather: 'Gather', path: 'Paths', remove: 'Remove', village: 'Village' };
-const button = (id, title, content) =>
-  '<button data-action="' + id + '" aria-label="' + title + '" title="' + title + '">' + content + '</button>';
+const keys = { build: 'B', gather: 'G', path: 'P', village: 'V', speed0: 'Space', speed1: '1', speed2: '2', speed3: '3' };
+function button(id, title, content) {
+  const tip = keys[id] ? title + ' (' + keys[id] + ')' : title;
+  return `<button data-action="${id}" aria-label="${title}" title="${tip}">${content}</button>`;
+}
+function highlight(name, selected) {
+  const button = actions(name);
+  if (button.getAttribute('aria-pressed') === String(selected)) return;
+  button.classList.toggle('active', selected);
+  button.setAttribute('aria-pressed', String(selected));
+}
+
 const speeds = ['Pause', 'Play', 'Double speed', 'Quadruple speed'];
 function speedIcon(i) {
   const symbols = [
@@ -31,7 +41,7 @@ export function hud() {
     lastPanel = '',
     lastHint = '',
     lastMarkers = '';
-  return (s, camera, ui) => {
+  return (s, camera, ui, speed) => {
     const { beds, happiness } = stats(s);
     const fields = {
       people: s.villagers.length + '<small>/' + beds + '</small>',
@@ -41,16 +51,21 @@ export function hud() {
       wood: s.wood,
       stone: s.stone,
     };
-    for (const [key, value] of Object.entries(fields)) if (old[key] !== value) $(key).innerHTML = value;
+    for (const [key, value] of Object.entries(fields)) {
+      if (old[key] === value) continue;
+      const field = $(key);
+      field.innerHTML = value;
+      if (key in supplies) field.parentElement.setAttribute('aria-label', supplies[key] + ' ' + field.textContent);
+    }
     old = fields;
     $('day-art').style.setProperty('--phase', (s.clock / DAY) * 100 + '%');
     $('needle').style.transform = 'rotate(' + -camera.yaw + 'rad)';
-    speeds.forEach((_, i) => actions('speed' + i).classList.toggle('active', ui.speed === [0, 1, 2, 4][i]));
-    for (const k of Object.keys(tools))
-      actions(k).classList.toggle(
-        'active',
-        k === ui.tool || k === ui.panel || (k === 'path' && ui.tool === 'erase'),
-      );
+    speeds.forEach((_, i) => highlight('speed' + i, speed === [0, 1, 2, 4][i]));
+    for (const k of Object.keys(tools)) {
+      highlight(k, k === ui.tool || k === ui.panel || (k === 'path' && ui.tool === 'erase'));
+    }
+    highlight('settings', ui.panel === 'settings' || ui.panel === 'restart');
+    highlight('journal', ui.panel === 'journal');
     const content = ui.panel ? panelContent(s, ui) : '';
     if (content !== lastPanel) {
       const scroll = $('panel').querySelector('.roster')?.scrollTop;

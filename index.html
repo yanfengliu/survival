@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#92b051" />
+    <meta name="theme-color" content="#183c33" />
     <title>Willow Bay · A village builder</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/style.css" />
@@ -15,12 +15,12 @@
         aria-label="Island village. Drag to pan, scroll to zoom, or select a villager, building, tree, rock or berry bush."
       ></canvas>
       <div id="hud">
-        <div id="clock" class="plate">
+        <div id="clock">
           <button data-action="home" title="Center on the village (Home)">
             <span id="day-art"></span><span class="village-name">Willow Bay<span id="day">Day 1</span></span>
           </button>
         </div>
-        <div id="stock" class="plate" aria-label="Village supplies"></div>
+        <div id="stock" role="group" class="plate" aria-label="Village supplies"></div>
         <div id="menu">
           <button
             data-action="journal"
@@ -30,7 +30,7 @@
           ></button>
           <button data-action="settings" title="Game settings" aria-label="Settings" class="round plate"></button>
         </div>
-        <div id="speed" class="plate" aria-label="Game speed"></div>
+        <div id="speed" role="group" class="plate" aria-label="Game speed"></div>
         <nav id="tools" class="plate" aria-label="Village tools"></nav>
         <div id="camera">
           <div class="plate" id="zoom">
@@ -44,20 +44,20 @@
             aria-label="Reset view"
           >
             <svg id="needle" viewBox="0 0 60 60" aria-hidden="true">
-              <g fill="#735742" stroke="#735742" stroke-width="1.5" stroke-linecap="round">
+              <g fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                 <path d="M4 30h5m42 0h5M30 56v-4M12 12l2 2m32 32l2 2m0-36l-2 2M14 46l-2 2" />
                 <path fill="none" stroke-width="2.1" d="M27 13V5l6 8V5" />
               </g>
               <g transform="rotate(0 30 32)">
-                <path fill="#64777c" d="M23 32l7 20 7-20" />
-                <path fill="#ad503b" d="M23 32l7-20 7 20" />
-                <path fill="#291c19" opacity=".25" d="M30 12v40l7-20Z" />
+                <path fill="#eceddb" d="M24 32l6 19 6-19" />
+                <path fill="#f5b879" d="M24 32l6-19 6 19" />
+                <path fill="#291c19" opacity=".25" d="M30 13v38l6-19Z" />
                 <circle cx="30" cy="32" r="2.5" fill="#fff5d8" />
               </g>
             </svg>
           </button>
         </div>
-        <section id="panel" class="plate" hidden></section>
+        <section id="panel" aria-labelledby="panel-title" hidden></section>
         <div id="instruction" hidden></div>
         <div id="toast" role="status" hidden></div>
         <div id="markers"></div>

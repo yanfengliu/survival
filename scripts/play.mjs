@@ -27,8 +27,34 @@ const button = (id) =>
     .click({ timeout: 5000 });
 const click = (x, y) => page.mouse.click(x, y);
 const shot = async (name) => {
-  await page.screenshot({ path: 'output/play/' + name + '.png' });
-  console.log(name, await page.evaluate(() => JSON.parse(window.render_game_to_text()).mode));
+  // Settle finite CSS transitions before inspecting or capturing a panel.
+  await page.screenshot({ path: 'output/play/' + name + '.png', animations: 'disabled' });
+  await page.evaluate(() => {
+    const visible = ['clock', 'stock', 'menu', 'speed', 'tools', 'camera', 'panel', 'instruction', 'toast']
+      .map((id) => document.getElementById(id))
+      .filter((el) => !el.hidden);
+    for (const [i, el] of visible.entries()) {
+      const a = el.getBoundingClientRect();
+      if (a.width < 1 || a.height < 1 || a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) {
+        throw new Error('Control outside viewport: ' + el.id);
+      }
+      for (const other of visible.slice(i + 1)) {
+        const b = other.getBoundingClientRect();
+        if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) {
+          throw new Error('Controls overlap: ' + el.id + ' and ' + other.id);
+        }
+      }
+    }
+    const s = JSON.parse(window.render_game_to_text());
+    for (const id of ['wood', 'stone', 'food']) {
+      if (document.getElementById(id).textContent !== String(s[id])) throw new Error('Stale count: ' + id);
+    }
+    const selected = document.querySelectorAll('#speed [aria-pressed="true"]');
+    if (selected.length !== 1 || selected[0].dataset.action !== 'speed' + [0, 1, 2, 4].indexOf(s.speed)) {
+      throw new Error('Speed control disagrees with the running game');
+    }
+  });
+  console.log(name, (await state()).mode);
 };
 async function drag(x, y, u, v, button = 'left') {
   await page.mouse.move(x, y);
@@ -92,6 +118,8 @@ try {
   await shot('goals');
   await button('build');
   await shot('catalog');
+  assert.equal(await page.locator('#tools [aria-pressed="true"]').getAttribute('data-action'), 'build');
+  assert.equal(await page.locator('#panel [data-action^="place-"]').count(), 6);
   await button('place-cottage');
   await click(1090, 565);
   assert.match((await state()).error, /inland/);
@@ -213,6 +241,16 @@ try {
   await page.setViewportSize({ width: 1024, height: 640 });
   await button('settings');
   await shot('settings');
+  await press('Tab');
+  assert.equal(await page.locator('#hud button:focus-visible').count(), 1);
+  await press('Escape');
+  await press('j');
+  await shot('journal-small');
+  await press('b');
+  await shot('catalog-small');
+  await press('Escape');
+  await press('v');
+  await shot('roster-small');
   await page.setViewportSize({ width: 1280, height: 720 });
   await button('close');
   await button('speed0');
