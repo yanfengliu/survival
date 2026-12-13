@@ -42,8 +42,8 @@ vec3 sea(){
   float t=uTime*.76;
   vec2 p=pos.xz;
   float bank=color.r+.043*sin(5.*p.x+t*2.)+.058*cos(p.y*7.-t*1.6)+.06*sin(t*1.7);
-  vec3 water=mix(vec3(.14,.61,.78),vec3(.23,.77,.81),smoothstep(-10.,-1.,bank));
-  water=mix(water,vec3(.46,.86,.80),.62*smoothstep(-3.,-.3,bank));
+  vec3 water=mix(vec3(.18,.586,.71),vec3(.265,.784,.818),smoothstep(-10.,-1.,bank));
+  water=mix(water,vec3(.594,.923,.836),.62*smoothstep(-3.,-.3,bank));
   if(bank>-.72)water=mix(water,vec3(.79,.94,.83),.44);
   if(bank>-.40)water=vec3(.95,1.,.88);
   vec2 cell=p*vec2(1.76,6.2)+vec2(t*.23,.0);
@@ -51,7 +51,7 @@ vec3 sea(){
   vec2 q=fract(cell)-.5;
   float ripple=(1.-smoothstep(.0,.006,abs(q.y-.16*sin(t*2.4+h*23.))*.03)) *
         (1.-smoothstep(.24,.47,abs(q.x)))*smoothstep(.58,.98,sin(h*273.+t*2.));
-  water+=vec3(.37,.24,.16)*ripple;
+  water+=vec3(.28,.185,.132)*ripple;
   return water+.017*sin(floor(p.y*5.+sin(t+p.x*2.))+t*.3);
 }
 float shade(){
@@ -64,12 +64,17 @@ float shade(){
 }
 void main(){
   vec4 c=kind>1.5 && kind<2.5?vec4(sea(),1.):color;
-  if(kind<2.5){
-    c.rgb*=mix(vec3(.657,.739,.79),vec3(1),shade());
+  if(kind<2.5 || kind>3.5){
+    c.rgb*=mix(vec3(.68,.758,.84),vec3(1),shade());
+    c.rgb=mix(c.rgb,c.rgb*.78+vec3(.12,.123,.22),.41);
+    c.rgb=mix(c.rgb,vec3(.97,.94,.88),.045+.13*smoothstep(-.4,1.,screen.y));
     c.rgb*=uTone;
+    float night=smoothstep(.11,.52,1.-uTone.g);
+    c.rgb+=night*vec3(.018,.047,.122);
+    if(kind>3.5)c.rgb=mix(c.rgb,vec3(1.,.803,.367),night);
   }
   float haze=smoothstep(.48,1.3,screen.y);
-  c.rgb=mix(c.rgb,vec3(.94,.965,.84),.165*haze);
+  c.rgb=mix(c.rgb,vec3(.94,.965,.84),.101*haze*uTone.g);
   c.rgb*=1.026-.044*dot(screen,screen);
   result=c;
 }

@@ -3,7 +3,8 @@ import { random } from './world.js';
 import { bush } from './landscape.js';
 
 const beam='905134',dark='6d3726',oak='c78746',warm='dda35c',stone='a59986',cream='ffebbb',ivory='ffefca';
-const reds=['dc4e24','df5526','ee6330','d54a24','e85c27'];
+const reds=['c94d37','cd4730','dd5f41','c24133','ce4b37'];
+const blue=['4282a7','46779f','509cc2','39759c','518bb0'];
 
 // The pitched roofs use separate courses of overlapping clay tiles.
 function roof(m,w,d,y,h,red=reds) {
@@ -13,10 +14,11 @@ function roof(m,w,d,y,h,red=reds) {
     const x=sign*w/2;
     m.quad([0,y+h,-d/2],[x,y,-d/2],[x,y,d/2],[0,y+h,d/2],dark);
     for(let j=0;j<rows;j++){
-      const a=j/rows,b=(j+1.04)/rows;
+      const a=j/rows,b=(j+1.09)/rows;
       for(let i=0;i<cols;i++){
-        const z=-d/2+i*d/cols, end=z+d/cols+.004;
-        const p=[x*a,y+h*(1-a)+.041,z], q=[x*b,y+h*(1-b)+.067,z];
+        const z=-d/2+i*d/cols, end=z+d/cols+.006;
+        const lift=.025*rng(), apron=b+rng()*.031;
+        const p=[x*a,y+h*(1-a)+.041+lift,z], q=[x*apron,y+h*(1-apron)+.076+lift,z];
         const r=[q[0],q[1],end], s=[p[0],p[1],end];
         const tile=red[Math.floor(rng()*red.length)];
         if(sign===1)m.quad(s,r,q,p,tile);
@@ -34,13 +36,15 @@ function roof(m,w,d,y,h,red=reds) {
 }
 function windowPane(m,x,y,z,w,shutters=true) {
   m.box(x,y,z,w+.13,w+.15,.075,dark);
-  m.box(x,y,z+.046,w,w,.032,'45636a');
+  m.mode=4;
+  m.box(x,y,z+.046,w,w,.032,'2c454d');
+  m.mode=0;
   m.box(x,y,z+.082,.05,w,.04,cream);
   m.box(x,y,z+.082,w,.052,.04,cream);
   m.box(x,y-w*.5-.067,z,w+.21,.077,.31,oak);
   if(shutters)for(const d of [-1,1]){
     const u=x+d*(w*.673+.076);
-    m.box(u,y,z+.055,w*.34,w+.079,.057,'36857c');
+    m.box(u,y,z+.055,w*.34,w+.079,.057,'296c67');
     for(const a of [-1,1])m.box(u,y+w*.26*a,z+.088,w*.34,.058,.03,'67b6a0');
   }
 }
@@ -53,8 +57,12 @@ function doorway(m,x,z,col) {
 }
 function cottage(m,hall,variant) {
   const w=hall?3.32:2.17,d=hall?2.89:2.09,y=hall?1.95:1.47,h=hall?1.38:1.08;
-  const wall=hall?'f7ce87':variant?'ffe2ab':'ffedc9';
+  const wall=hall?'cb8450':variant?'ab6343':'a55c44';
   m.box(0,y/2,0,w,y,d,wall);
+  for(let j=0;j<6;j++){
+    const h=(y-.25)/6;
+    m.box(0,.25+h*(j+.5),0,w+.046,h-.009,d+.046,tint(wall,[1.034,.932,1.084,1,.936,1.02][j]));
+  }
   m.box(0,.13,0,w+.105,.26,d+.105,stone);
   m.box(0,.28,0,w+.07,.076,d+.09,beam);
   for(const sign of [-1,1]) {
@@ -79,7 +87,7 @@ function cottage(m,hall,variant) {
   }
   windowPane(m,0,y+.33,z,hall?.53:.32,false);
   for(const s of [-1,1])m.beam([s*w*.414,y-.053,z+.062],[s*w*.209,y+h*.46,z+.062],.086,beam);
-  roof(m,w+.6,d+.64,y-.047,h+.12,variant?reds.map((c,i)=>tint(c,i%2?.92:1.05)):reds);
+  roof(m,w+.6,d+.64,y-.047,h+.12,hall?reds:blue);
   const cx=w*-.263,cz=-d*.24;
   m.box(cx,y+h-.36,cz,.421,1.09,.433,'dcc5a5');
   m.box(cx,y+h+.198,cz,.55,.162,.551,'ac5640');
@@ -132,6 +140,7 @@ function well(m){
 export function buildings(list) {
   const m=new Mesh(),soft=new Mesh();
   for(const b of list){
+    if(b.progress!==1)continue;
     m.group(b.x,0,b.z,b.angle,()=>model(m,b));
     soft.disk(b.x,.024,b.z,b.r*1.571,b.r*1.4,'513016',.56,0);
   }
@@ -150,6 +159,19 @@ export function model(m,b) {
 }
 export function animateBuilding(m,b,t) {
   m.group(b.x,0,b.z,b.angle,()=>{
+    if(b.progress<1){
+      const w=b.r*.67;
+      m.box(0,.062,0,2*w,.101,2*w,'bc8758');
+      const h=.48+1.17*b.progress;
+      for(const x of [-w,w])for(const z of [-w,w])m.box(x,h*.5,z,.106,h,.119,oak);
+      for(const x of [-w,w]){
+        m.box(0,h-.092,x,2*w,.098,.106,warm);
+        m.box(x,h-.092,0,.098,.098,2*w,warm);
+        m.beam([-w,.13,x],[w,h-.13,x],.085,beam);
+      }
+      for(let i=0;i<5*b.progress+1;i++)m.box(-.22,.157+i*.119,.24,1.424,.099,.385,i%2?oak:warm);
+      return;
+    }
     if(b.type==='dock')boat(m,t);
     if(b.type==='mill')sails(m,.598+t*.32);
     if(b.type==='hall') {
@@ -193,7 +215,7 @@ function field(m,orchard){
     },.89+rng()*.141);
     return;
   }
-  const gold=['e9a327','ffce43','f2bb34','eaae29','ffda53'];
+  const gold=['e9a443','ffcf61','f0b74d','eaae43','ffcf71'];
   for(let i=0;i<7;i++)for(let j=0;j<14;j++){
     const x=(i-3)*.476+rng()*.09-.045,z=(j-6.5)*.218+rng()*.078;
     const h=.469+rng()*.362;
@@ -201,7 +223,10 @@ function field(m,orchard){
     for(const side of [-1,1]){
       const k=h+rng()*.181;
       m.tri([x-.141,.087,z],[x+.144,.087,z],[x+side*.237,k,z-.079],'ffe058');
-      m.gem(x+side*.121,k,z,.108,.202,.107,gold[Math.floor(rng()*5)],4);
+      for(let l=0;l<5;l++){
+        const a=x+side*rng()*.17, b=z+.13*rng(), top=k+rng()*.18;
+        m.tri([a-.076,h-.21,b],[a+.071,h-.21,b+.041],[a+.113,top,b-.039],gold[Math.floor(rng()*5)]);
+      }
     }
   }
 }
@@ -235,11 +260,11 @@ function boat(m,t){
 }
 function lumber(m){
   m.box(0,.041,0,2.721,.106,2.213,'bb8142');
-  for(const x of [-1.046,1.046])for(const z of [-.812,.625])m.box(x,.772,z,.146,1.519,.143,beam);
+  for(const x of [-1.046,1.046])for(const z of [-.812,.625])m.box(x,.663,z,.146,1.326,.143,beam);
   m.box(0,.724,-.765,2.15,1.319,.121,oak);
-  for(let i=0;i<8;i++)m.box(0,1.476-i*.03,i*.266-1.062,2.59,.122,.267,i%2?'506d6b':'5c8379');
+  for(let i=0;i<8;i++)m.box(0,1.476-i*.03,i*.266-1.062,2.59,.122,.267,i%2?'4681a1':'5494ab');
   for(let i=0;i<4;i++)for(let j=0;j<3-i;j++){
-    m.group(-.617+i*.399+j*.196,.287+j*.344,.207,0,()=>{
+    m.group(-.617+i*.399+j*.196,.287+j*.344,.207,Math.PI/2,()=>{
       m.cylinder(0,-.777,0,.19,.19,1.462,beam,8);
       m.cylinder(0,.682,0,.143,.145,.021,warm,8);
     },1,Math.PI/2);

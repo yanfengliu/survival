@@ -7,3 +7,5 @@ The first terrain pass runs in Chromium. Checked the skill client's 1280 by 720 
 Modeled a tiled village hall, cottages, a well and the windmill. The next skill capture confirms the forest no longer shows pronounced shadow stripes. The mill and hall need animation; add the remaining buildings, detail the grass and add the villagers.
 
 Added a fishing pier and boat, active production sites and a tested simulation of travel, delivery, staffing, gathering and growth. All 10 Node tests pass, including a complete day-three win and save round trip. The harbor screenshot shows an overly uniform landscape. Following the request for closer art direction, aim for a softer, cooler range of values, blue and red roofs, denser understory, expressive villagers, and changes of light. Keep every model original.
+
+Connected live simulation and rendered villagers, cargo, shovel-ready building sites, smoke, spinning sails, a bobbing boat and changing light. Inspected real daylight, dusk and HUD captures. Remaining work is pointer/keyboard control, menus, saving and end-to-end testing.
