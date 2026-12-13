@@ -11,7 +11,10 @@ layout(location=0) in vec3 aPos;
 layout(location=1) in vec4 aColor;
 layout(location=2) in float aKind;
 `;
-const vertex = common + attributes + `
+const vertex =
+  common +
+  attributes +
+  `
 out vec4 color;
 out vec3 pos;
 out float kind;
@@ -27,7 +30,9 @@ void main(){
   gl_Position=vec4(screen, -(back*uAngle.w+pos.y*uAngle.z)/100.,1.);
 }
 `;
-const fragment = common + `
+const fragment =
+  common +
+  `
 in vec4 color;
 in vec3 pos;
 in float kind;
@@ -80,92 +85,110 @@ void main(){
 }
 `;
 function program(gl, vs, fs) {
-  const p=gl.createProgram();
-  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
-    const shader=gl.createShader(type);
-    gl.shaderSource(shader,source);
+  const p = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vs],
+    [gl.FRAGMENT_SHADER, fs],
+  ]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if(!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(p,shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(p, shader);
   }
   gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
   return p;
 }
 
 export function renderer(canvas) {
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
-  if(!gl) throw Error('Willow Bay needs WebGL 2. Turn on hardware acceleration in your browser and reload.');
-  const main=program(gl,vertex,fragment);
-  const shadows=program(gl,common+attributes+'void main(){gl_Position=sun(aPos);}',common+'void main(){}');
-  const uniform=name=>gl.getUniformLocation(main,'u'+name);
-  const view=uniform('View'), angle=uniform('Angle'), time=uniform('Time'), tone=uniform('Tone');
-  const dim=3072;
-  const depth=gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D,depth);
-  gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,dim,dim);
-  for (const [key,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],
-    [gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])
-    gl.texParameteri(gl.TEXTURE_2D,key,value);
-  const shadow=gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,shadow);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, preserveDrawingBuffer: true });
+  if (!gl) throw Error('Willow Bay needs WebGL 2. Turn on hardware acceleration in your browser and reload.');
+  const main = program(gl, vertex, fragment);
+  const shadows = program(
+    gl,
+    common + attributes + 'void main(){gl_Position=sun(aPos);}',
+    common + 'void main(){}',
+  );
+  const uniform = (name) => gl.getUniformLocation(main, 'u' + name);
+  const view = uniform('View'),
+    angle = uniform('Angle'),
+    time = uniform('Time'),
+    tone = uniform('Tone');
+  const dim = 3072;
+  const depth = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, depth);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, dim, dim);
+  for (const [key, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE],
+    [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, key, value);
+  const shadow = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadow);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
   gl.drawBuffers([gl.NONE]);
   gl.readBuffer(gl.NONE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
-  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const layers=new Map();
-  let dirty=true;
-  function upload(key,mesh,cast=false,blend=false) {
-    let layer=layers.get(key);
-    if(!layer) {
-      layer={vao:gl.createVertexArray(),buffer:gl.createBuffer(),cast,blend};
-      layers.set(key,layer);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const layers = new Map();
+  let dirty = true;
+  function upload(key, mesh, cast = false, blend = false) {
+    let layer = layers.get(key);
+    if (!layer) {
+      layer = { vao: gl.createVertexArray(), buffer: gl.createBuffer(), cast, blend };
+      layers.set(key, layer);
       gl.bindVertexArray(layer.vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER,layer.buffer);
-      for(const [idx,size,offset] of [[0,3,0],[1,4,12],[2,1,28]]){
+      gl.bindBuffer(gl.ARRAY_BUFFER, layer.buffer);
+      for (const [idx, size, offset] of [
+        [0, 3, 0],
+        [1, 4, 12],
+        [2, 1, 28],
+      ]) {
         gl.enableVertexAttribArray(idx);
-        gl.vertexAttribPointer(idx,size,gl.FLOAT,false,32,offset);
+        gl.vertexAttribPointer(idx, size, gl.FLOAT, false, 32, offset);
       }
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER,layer.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER,mesh.data.subarray(0,mesh.count*8),cast?gl.STATIC_DRAW:gl.DYNAMIC_DRAW);
-    layer.count=mesh.count;
-    if(cast)dirty=true;
+    gl.bindBuffer(gl.ARRAY_BUFFER, layer.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.data.subarray(0, mesh.count * 8), cast ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW);
+    layer.count = mesh.count;
+    if (cast) dirty = true;
   }
-  function draw(layer){
+  function draw(layer) {
     gl.bindVertexArray(layer.vao);
-    gl.drawArrays(gl.TRIANGLES,0,layer.count);
+    gl.drawArrays(gl.TRIANGLES, 0, layer.count);
   }
-  function render(camera,seconds,tint=[1,1,1]) {
-    if(dirty) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER,shadow);
-      gl.viewport(0,0,dim,dim);
+  function render(camera, seconds, tint = [1, 1, 1]) {
+    if (dirty) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadow);
+      gl.viewport(0, 0, dim, dim);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(shadows);
       gl.enable(gl.POLYGON_OFFSET_FILL);
-      gl.polygonOffset(2,1);
-      for(const l of layers.values())if(l.cast)draw(l);
+      gl.polygonOffset(2, 1);
+      for (const l of layers.values()) if (l.cast) draw(l);
       gl.disable(gl.POLYGON_OFFSET_FILL);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-      dirty=false;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      dirty = false;
     }
     gl.useProgram(main);
-    gl.viewport(0,0,canvas.width,canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const {x,z,width,height,yaw,pitch}=camera;
-    gl.uniform4f(view,x,z,2/width,2/height);
-    gl.uniform4f(angle,Math.cos(yaw),Math.sin(yaw),Math.sin(pitch),Math.cos(pitch));
-    gl.uniform1f(time,seconds);
-    gl.uniform3fv(tone,tint);
-    for(const l of layers.values())if(!l.blend)draw(l);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const { x, z, width, height, yaw, pitch } = camera;
+    gl.uniform4f(view, x, z, 2 / width, 2 / height);
+    gl.uniform4f(angle, Math.cos(yaw), Math.sin(yaw), Math.sin(pitch), Math.cos(pitch));
+    gl.uniform1f(time, seconds);
+    gl.uniform3fv(tone, tint);
+    for (const l of layers.values()) if (!l.blend) draw(l);
     gl.enable(gl.BLEND);
     gl.depthMask(false);
-    for(const l of layers.values())if(l.blend)draw(l);
+    for (const l of layers.values()) if (l.blend) draw(l);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }
-  return {upload,render};
+  return { upload, render };
 }

@@ -1,56 +1,69 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#92b051">
-  <title>Willow Bay · A village builder</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./src/style.css">
-</head>
-<body>
-  <main id="game" aria-label="Willow Bay">
-    <canvas id="scene" aria-label="Island village. Drag to pan, scroll to zoom, or select a villager, building, tree, rock or berry bush."></canvas>
-    <div id="hud">
-      <div id="clock" class="plate">
-        <button data-action="home" title="Center on the village (Home)">
-          <span id="day-art"></span><span class="village-name">Willow Bay<span id="day">Day 1</span></span>
-        </button>
-      </div>
-      <div id="stock" class="plate" aria-label="Village supplies"></div>
-      <div id="menu">
-        <button data-action="journal" title="Journal (J)" aria-label="Journal" class="round plate unread"></button>
-        <button data-action="settings" title="Game settings" aria-label="Settings" class="round plate"></button>
-      </div>
-      <div id="speed" class="plate" aria-label="Game speed"></div>
-      <nav id="tools" class="plate" aria-label="Village tools"></nav>
-      <div id="camera">
-        <div class="plate" id="zoom">
-          <button data-action="out" aria-label="Zoom out" title="Zoom out (−)">−</button>
-          <button data-action="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#92b051" />
+    <title>Willow Bay · A village builder</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="Willow Bay">
+      <canvas
+        id="scene"
+        aria-label="Island village. Drag to pan, scroll to zoom, or select a villager, building, tree, rock or berry bush."
+      ></canvas>
+      <div id="hud">
+        <div id="clock" class="plate">
+          <button data-action="home" title="Center on the village (Home)">
+            <span id="day-art"></span><span class="village-name">Willow Bay<span id="day">Day 1</span></span>
+          </button>
         </div>
-        <button class="plate round" data-action="north" title="Reset view (Home) · Rotate with Q and E" aria-label="Reset view">
-          <svg id="needle" viewBox="0 0 60 60" aria-hidden="true">
-            <g fill="#735742" stroke="#735742" stroke-width="1.5" stroke-linecap="round">
-              <path d="M4 30h5m42 0h5M30 56v-4M12 12l2 2m32 32l2 2m0-36l-2 2M14 46l-2 2"/>
-              <path fill="none" stroke-width="2.1" d="M27 13V5l6 8V5"/>
-            </g>
-            <g transform="rotate(0 30 32)">
-              <path fill="#74869c" d="M22 32l8 20 8-20"/>
-              <path fill="#e95632" d="M22 32l8-20 8 20"/>
-              <path fill="#381e27" opacity=".23" d="M30 12v40l8-20Z"/>
-              <circle cx="30" cy="32" r="3" fill="#fff3c2"/>
-            </g>
-          </svg>
-        </button>
+        <div id="stock" class="plate" aria-label="Village supplies"></div>
+        <div id="menu">
+          <button
+            data-action="journal"
+            title="Journal (J)"
+            aria-label="Journal"
+            class="round plate unread"
+          ></button>
+          <button data-action="settings" title="Game settings" aria-label="Settings" class="round plate"></button>
+        </div>
+        <div id="speed" class="plate" aria-label="Game speed"></div>
+        <nav id="tools" class="plate" aria-label="Village tools"></nav>
+        <div id="camera">
+          <div class="plate" id="zoom">
+            <button data-action="out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+            <button data-action="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          </div>
+          <button
+            class="plate round"
+            data-action="north"
+            title="Reset view (Home) · Rotate with Q and E"
+            aria-label="Reset view"
+          >
+            <svg id="needle" viewBox="0 0 60 60" aria-hidden="true">
+              <g fill="#735742" stroke="#735742" stroke-width="1.5" stroke-linecap="round">
+                <path d="M4 30h5m42 0h5M30 56v-4M12 12l2 2m32 32l2 2m0-36l-2 2M14 46l-2 2" />
+                <path fill="none" stroke-width="2.1" d="M27 13V5l6 8V5" />
+              </g>
+              <g transform="rotate(0 30 32)">
+                <path fill="#74869c" d="M22 32l8 20 8-20" />
+                <path fill="#e95632" d="M22 32l8-20 8 20" />
+                <path fill="#381e27" opacity=".23" d="M30 12v40l8-20Z" />
+                <circle cx="30" cy="32" r="3" fill="#fff3c2" />
+              </g>
+            </svg>
+          </button>
+        </div>
+        <section id="panel" class="plate" hidden></section>
+        <div id="instruction" hidden></div>
+        <div id="toast" role="status" hidden></div>
+        <div id="markers"></div>
       </div>
-      <section id="panel" class="plate" hidden></section>
-      <div id="instruction" hidden></div>
-      <div id="toast" role="status" hidden></div>
-      <div id="markers"></div>
-    </div>
-    <noscript>Turn on JavaScript to play Willow Bay.</noscript>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
+      <noscript>Turn on JavaScript to play Willow Bay.</noscript>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

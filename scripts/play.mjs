@@ -1,143 +1,173 @@
 // Play a full settlement through the visible UI. Requires Playwright and a Chromium installation.
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-import {mkdir} from 'node:fs/promises';
-const {chromium}=createRequire(import.meta.url)('playwright');
-const browser=await chromium.launch();
-const page=await browser.newPage({viewport:{width:1280,height:720}});
-const errors=[];
-page.on('pageerror',e=>{errors.push(e.message);console.error(e);});
-page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()));
-const advance=ms=>page.evaluate(ms=>window.advanceTime(ms),ms);
-const press=k=>page.keyboard.press(k);
-const button=id=>page.locator('[data-action="'+id+'"]').last().click({timeout:5000});
-const click=(x,y)=>page.mouse.click(x,y);
-const shot=async name=>{
-  await page.screenshot({path:'output/play/'+name+'.png'});
-  console.log(name,await page.evaluate(()=>JSON.parse(window.render_game_to_text()).mode));
+import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
+const { chromium } = createRequire(import.meta.url)('playwright');
+// Headless Shell defaults to software graphics even on Metal-capable Macs.
+const browser = await chromium.launch(
+  process.platform === 'darwin' ? { channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu'] } : {},
+);
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('pageerror', (e) => {
+  errors.push(e.message);
+  console.error(e);
+});
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push(m.text());
+});
+const state = () => page.evaluate(() => JSON.parse(window.render_game_to_text()));
+const advance = (ms) => page.evaluate((ms) => window.advanceTime(ms), ms);
+const press = (k) => page.keyboard.press(k);
+const button = (id) =>
+  page
+    .locator('[data-action="' + id + '"]')
+    .last()
+    .click({ timeout: 5000 });
+const click = (x, y) => page.mouse.click(x, y);
+const shot = async (name) => {
+  await page.screenshot({ path: 'output/play/' + name + '.png' });
+  console.log(name, await page.evaluate(() => JSON.parse(window.render_game_to_text()).mode));
 };
-async function drag(x,y,u,v,button='left'){
-  await page.mouse.move(x,y);
-  await page.mouse.down({button});
-  await page.mouse.move(u,v,{steps:5});
-  await page.mouse.up({button});
+async function drag(x, y, u, v, button = 'left') {
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button });
+  await page.mouse.move(u, v, { steps: 5 });
+  await page.mouse.up({ button });
 }
-async function place(type,x,y) {
+async function place(type, x, y) {
   await button('build');
-  await button('place-'+type);
-  assert.equal((await state()).placing,type);
-  await click(x,y);
-  assert.equal((await state()).placing,'');
+  await button('place-' + type);
+  assert.equal((await state()).placing, type);
+  await click(x, y);
+  assert.equal((await state()).placing, '');
 }
-async function ready(){
-  await page.waitForFunction(()=>!!window.render_game_to_text,null,{timeout:8000});
+async function ready() {
+  await page.waitForFunction(() => !!window.render_game_to_text, null, { timeout: 8000 });
   await button('speed0');
 }
-const building=(s,t)=>s.buildings.find(b=>b.type===t);
+const building = (s, t) => s.buildings.find((b) => b.type === t);
 try {
-  await mkdir('output/play',{recursive:true});
-  await page.goto(process.argv[2]||'http://127.0.0.1:5173/');
+  await mkdir('output/play', { recursive: true });
+  await page.goto(process.argv[2] || 'http://127.0.0.1:5173/');
   await ready();
-  const before=await state();
-  assert.equal(before.speed,0);
+  const before = await state();
+  assert.equal(before.speed, 0);
   await advance(2100);
-  assert.equal((await state()).clock,before.clock);
+  assert.equal((await state()).clock, before.clock);
   await shot('opening');
   await button('journal');
   await shot('goals');
   await button('build');
   await button('place-cottage');
-  await click(1090,565);
-  assert.match((await state()).error,/inland/);
-  assert.equal((await state()).wood,before.wood);
+  await click(1090, 565);
+  assert.match((await state()).error, /inland/);
+  assert.equal((await state()).wood, before.wood);
   await press('r');
-  await page.mouse.move(179,200);
+  await page.mouse.move(179, 200);
   await advance(0);
+  assert.equal((await state()).error, '');
+  assert.equal(await page.locator('#toast').isVisible(), false);
   await shot('placement');
-  await click(179,200);
-  assert.equal((await state()).buildings.length,9);
-  assert.equal((await state()).wood,before.wood-10);
-  await place('orchard',913,157);
+  await click(179, 200);
+  assert.equal((await state()).buildings.length, 9);
+  assert.equal((await state()).wood, before.wood - 10);
+  await place('orchard', 913, 157);
   await press('Space');
   await advance(8400);
   await shot('building');
   await advance(13000);
   await button('speed0');
-  const built=await state();
-  assert.equal(built.beds,12);
-  const orchard=building(built,'orchard');
-  assert.equal(orchard.progress,1);
-  await click(orchard.pixel.x,orchard.pixel.y);
+  const built = await state();
+  assert.equal(built.beds, 12);
+  const orchard = building(built, 'orchard');
+  assert.equal(orchard.progress, 1);
+  await click(orchard.pixel.x, orchard.pixel.y);
   await button('more');
-  assert.equal(building(await state(),'orchard').workers,1);
+  assert.equal(building(await state(), 'orchard').workers, 1);
   await shot('staffing');
   await button('less');
-  assert.equal((await state()).idle,3);
+  assert.equal((await state()).idle, 3);
   await button('close');
   await button('path');
-  await drag(633,463,730,484);
-  const paved=(await state()).paths;
-  assert.ok(paved>before.paths);
+  await drag(633, 463, 730, 484);
+  const paved = (await state()).paths;
+  assert.ok(paved > before.paths);
   await button('erase');
-  await drag(633,463,730,484);
-  assert.ok((await state()).paths<paved);
+  await drag(633, 463, 730, 484);
+  assert.ok((await state()).paths < paved);
   await button('close');
   await button('gather');
-  await click(583,502);
-  const marked=(await state()).resources.find(n=>n[4]);
-  assert.equal(marked?.[1],'berry');
+  await click(583, 502);
+  const marked = (await state()).resources.find((n) => n[4]);
+  assert.equal(marked?.[1], 'berry');
   await press('Escape');
   await button('speed2');
-  assert.equal((await state()).speed,2);
+  assert.equal((await state()).speed, 2);
   await advance(14000);
   await button('speed0');
-  assert.ok(!(await state()).resources.some(r=>r[0]===marked[0]));
+  assert.ok(!(await state()).resources.some((r) => r[0] === marked[0]));
   await shot('evening');
   await page.reload();
   await ready();
-  assert.equal((await state()).beds,12);
-  assert.equal(building(await state(),'orchard').progress,1);
+  assert.equal((await state()).beds, 12);
+  assert.equal(building(await state(), 'orchard').progress, 1);
   await button('speed3');
-  assert.equal((await state()).speed,4);
+  assert.equal((await state()).speed, 4);
   await advance(18500);
   await press('Space');
   assert.ok((await state()).won);
   await shot('won');
   await button('close');
+  await button('speed3');
+  await advance(60800);
+  await button('speed0');
+  assert.ok((await state()).winterWon);
+  assert.equal((await state()).season, 'Winter');
+  await button('close');
+  await shot('snow');
+  await button('speed3');
+  await advance(15000);
+  await button('speed0');
+  assert.equal((await state()).season, 'Summer');
   await button('remove');
-  await click(orchard.pixel.x,orchard.pixel.y);
+  await click(orchard.pixel.x, orchard.pixel.y);
   await button('demolish');
-  assert.ok(!building(await state(),'orchard'));
+  assert.ok(!building(await state(), 'orchard'));
   await button('village');
   await button('select-v1');
   await shot('villager');
   await button('close');
-  await drag(620,335,930,422);
-  assert.ok(Math.abs((await state()).camera.x)>2);
-  await drag(600,384,804,384,'right');
-  assert.ok(Math.abs((await state()).camera.yaw)>1);
+  const cameraStart = (await state()).camera;
+  await drag(620, 335, 930, 422);
+  const moved = (await state()).camera;
+  assert.ok(cameraStart.x - moved.x > 6);
+  assert.ok(cameraStart.z - moved.z > 1);
+  await drag(600, 384, 804, 384, 'right');
+  assert.ok(Math.abs((await state()).camera.yaw) > 1);
   await button('in');
-  assert.ok((await state()).camera.zoom>1);
+  assert.ok((await state()).camera.zoom > 1);
   await shot('rotated');
   await button('home');
   await button('settings');
   await button('sound');
   await button('restart');
   await button('reset');
-  assert.equal((await state()).day,1);
-  assert.equal((await state()).buildings.length,8);
-  assert.equal((await state()).won,false);
+  assert.equal((await state()).day, 1);
+  assert.equal((await state()).buildings.length, 8);
+  assert.equal((await state()).won, false);
   await press('f');
-  await page.waitForFunction(()=>!!document.fullscreenElement,null,{timeout:3500});
+  await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 3500 });
   await press('f');
-  await page.waitForFunction(()=>!document.fullscreenElement,null,{timeout:3500});
-  await page.setViewportSize({width:1536,height:960});
-  await page.mouse.move(0,0);
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 3500 });
+  await page.setViewportSize({ width: 1536, height: 960 });
+  await page.mouse.move(0, 0);
   await shot('village');
-  await page.setViewportSize({width:1024,height:640});
+  await page.setViewportSize({ width: 1024, height: 640 });
   await button('settings');
   await shot('settings');
-  assert.deepEqual(errors,[]);
+  assert.deepEqual(errors, []);
   console.log('Playthrough complete');
-}finally{await browser.close();}
+} finally {
+  await browser.close();
+}

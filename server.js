@@ -10,7 +10,9 @@ const server = createServer(async (request, response) => {
       const body = await readFile(new URL(name, import.meta.url));
       response.writeHead(200, { 'Content-Type': types[name.split('.').pop()], 'Cache-Control': 'no-store' });
       return response.end(body);
-    } catch { /* Fall through to the same missing-file response. */ }
+    } catch {
+      /* Fall through to the same missing-file response. */
+    }
   }
   response.writeHead(404).end('Not found');
 });
