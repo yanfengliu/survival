@@ -1,6 +1,6 @@
 # Build a playable island village
 
-Status: active
+Status: blocked
 Owner: Codex
 Created: 2026-12-12
 Updated: 2026-12-12
@@ -31,4 +31,8 @@ Use a single WebGL canvas with small native JavaScript modules. Codex owns rende
 
 ## Outcome
 
-In progress.
+The local game and tests are complete at `9450b05c4ca282cbc89bf3461a05252e10dbd8be95aec44a9eccf13c0d8ea056`. The player can build a settlement, staff workplaces, gather resources and take twelve residents through winter. All 14 Node tests passed. The Chromium playthrough verified both objectives, time and camera controls, new construction, staffing, roads, gathering, demolition, restart and save restoration. Inspected full-size images at fixed and random angles. Other browsers were not tested.
+
+Both command-line readers were unavailable in [round 0](reviews/0_implementation.md). An independent review found two defects in [round 1](reviews/1_integration.md), and [round 2](reviews/2_integration.md) approved both repairs.
+
+Only remote delivery is blocked. Automatic approval review denied the push to the default branch because the user had not explicitly authorized it. Changes remain on local main. The integration owner can push after explicit authorization and then check the remote revision and any CI results.

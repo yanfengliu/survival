@@ -17,3 +17,7 @@ Added a seven-day calendar with summer, autumn, and two winter mornings. Autumn 
 The full Chromium playthrough passed on the Mac GPU after a slow software run timed out waiting for a button. The test now uses Metal on macOS. Checked thirteen deterministic tests, covering both journal chapters and arbitrary camera angles.
 
 Independent review found stale cross-tab saves and construction controls replaced every frame. The game now compares saves and pauses on conflicts. It updates the progress meter in place. The Playwright run checks a click held across progress changes, loading a second tab and preserving a newer village on reload, and clearing old notices on restart. Also fixed berries that were off the bush in a close-up and added a geometry test. Fourteen Node checks and the browser playthrough passed.
+
+Local delivery is ready. Run npm start to play in a desktop browser. The separate reviewer approved the save and click repairs. Verified the local preview and a 16-second recording in output/. The preview shows the original style and skips ahead in time. The full repository checks, review reports and status are in docs/work/0_willow-bay/.
+
+Remaining work is remote delivery only. Automatic approval review declined the push to origin/main without explicit authorization. Once authorized, inspect outgoing commits, push and verify any checks. No game changes are pending.
