@@ -94,7 +94,7 @@ function program(gl, vs, fs) {
 }
 
 export function renderer(canvas) {
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true});
   if(!gl) throw Error('Willow Bay needs WebGL 2. Turn on hardware acceleration in your browser and reload.');
   const main=program(gl,vertex,fragment);
   const shadows=program(gl,common+attributes+'void main(){gl_Position=sun(aPos);}',common+'void main(){}');
@@ -115,7 +115,7 @@ export function renderer(canvas) {
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
-  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const layers=new Map();
   let dirty=true;
   function upload(key,mesh,cast=false,blend=false) {

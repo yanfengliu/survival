@@ -4,6 +4,7 @@ import { terrain, woodland, roads, meadow, understory } from './landscape.js';
 import { buildings, animateBuilding, model } from './buildings.js';
 import { person } from './people.js';
 import { DAY, TYPES } from './sim.js';
+import { catalog } from './panels.js';
 
 function ring(m,{x,z},r,color){
   const pt=(i,d)=>[x+d*Math.cos(i*TAU/48),.072,z+d*Math.sin(i*TAU/48)];
@@ -38,10 +39,32 @@ function chimney(m,b,t,night){
 
 export function createScene(canvas) {
   const gpu=renderer(canvas);
+  // Render the building picker with the same models, angles and materials as the island.
+  const sheet=new Mesh(), w=canvas.width,h=canvas.height;
+  canvas.width=750;canvas.height=400;
+  catalog.forEach((type,i)=>{
+    const b={x:5*(i%3-1),z:i>=3?4:0,angle:.55,type,progress:1};
+    const factor=[.893,.797,.713,1.03,1.01,.682][i];
+    sheet.group(b.x,0,i>=3?3.785:-2.20,0,()=>{
+      b.x=b.z=0;
+      sheet.group(0,0,0,b.angle,()=>model(sheet,b));
+      animateBuilding(sheet,b,0);
+    },factor);
+  });
+  gpu.upload('sheet',sheet);
+  gpu.render({x:0,z:-.21,width:15,height:8,yaw:0,pitch:.79},0);
+  document.documentElement.style.setProperty('--gallery','url('+canvas.toDataURL()+')');
+  sheet.count=0;
+  gpu.upload('sheet',sheet);
+  canvas.width=w;canvas.height=h;
   gpu.upload('ground',terrain());
   const motion=new Mesh(),fx=new Mesh(),ghost=new Mesh();
-  let lastNodes,lastPaths,lastHouses,lastMeadow;
+  let lastState,lastNodes,lastPaths,lastHouses,lastMeadow;
   function refresh(s,dragging) {
+    if(lastState!==s){
+      lastState=s;
+      lastPaths=lastHouses=lastNodes=lastMeadow=null;
+    }
     if(lastPaths!==s.paths.length){
       gpu.upload('roads',roads(s.paths));
       lastPaths=s.paths.length;

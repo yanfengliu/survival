@@ -1,0 +1,108 @@
+import { icon } from './icons.js';
+import { TYPES, stats, goals, HARVEST } from './sim.js';
+
+const command=(action,label,kind='')=>'<button class="btn '+kind+'" data-action="'+action+'">'+label+'</button>';
+const line=(a,b,cls='')=>'<div class="line '+cls+'"><span>'+a+'</span><span>'+b+'</span></div>';
+const heading=name=>'<header><h2>'+name+'</h2><button class="close" data-action="close" aria-label="Close">×</button></header>';
+const p=text=>'<p>'+text+'</p>';
+const meter=(v,max)=>'<div class="ticks"><span style="width:'+Math.min(100,v/max*100)+'%"></span></div>';
+export const catalog=['cottage','farm','orchard','lumber','quarry','mill'];
+const names={tree:'Tree',berry:'Berry bush',rock:'Boulder'};
+export const cost=t=>'<span class="price">'+icon('wood')+'<span>'+t.wood+'</span>'+(t.stone?icon('stone')+'<span>'+t.stone+'</span>':'')+'</span>';
+
+function buildMenu(s){
+  const cards=catalog.map((type,i)=>{
+    const t=TYPES[type],enough=s.wood>=t.wood&&s.stone>=t.stone;
+    const art='<span class="thumb" style="background-position:'+(i%3*50)+'% '+Math.floor(i/3)*100+'%"></span>';
+    const info=(enough?'':'More supplies needed. ')+t.description;
+    return '<button class="card" title="'+info+'" data-action="place-'+type+'" '+(enough?'':'disabled')+'>'+art+t.name+cost(t)+'</button>';
+  }).join('');
+  return heading('Build')+'<div class="grid">'+cards+'</div>';
+}
+function inspect(s,ui) {
+  const b=ui.selected;
+  if(!b)return '';
+  if(b.name){
+    const job=s.buildings.find(x=>x.id===b.workplace);
+    return heading(b.name)+line('Activity',b.job)+line('Workplace',job?TYPES[job.type].name:'Unassigned')
+      + (b.carry?line('Carrying',icon(b.carry)):'')
+      + (job?command('select-'+job.id,'Manage workplace','primary'):p('Free villagers help with construction and gathering.'))
+      + command('locate','Find '+b.name);
+  }
+  if(names[b.type]){
+    const pick=HARVEST[b.type];
+    return heading(names[b.type])+line('Harvest',icon(pick.resource)+' +'+pick.amount)
+      +command('harvest',b.marked?'Cancel gathering':'Gather '+pick.resource,'primary');
+  }
+  const t=TYPES[b.type];
+  if(ui.panel==='confirm'){
+    const k=b.progress<1?1:.5;
+    return heading((b.progress<1?'Cancel ':'Remove ')+t.name.toLowerCase()+'?')
+      +line('Returned supplies',cost({wood:Math.floor(k*t.wood),stone:Math.floor(k*t.stone)}))
+      +'<footer>'+command('close','Keep')+command('demolish',b.progress<1?'Cancel build':'Remove','danger')+'</footer>';
+  }
+  let html=heading(t.name)+p(t.description);
+  if(b.progress<1){
+    const who=s.villagers.find(v=>v.target===b.id);
+    html+=line(who?'Builder · '+who.name:'Waiting for a builder',Math.floor(100*b.progress)+'%')+meter(b.progress,1);
+  }else if(t.max){
+    const team=s.villagers.filter(v=>v.workplace===b.id);
+    html+='<div class="line">Workers <button data-action="less" aria-label="Release worker">−</button>'
+      +'<strong>'+b.workers+' / '+t.max+'</strong><button data-action="more" aria-label="Assign worker">+</button></div>'
+      +line('Assigned',team.map(v=>v.name).join(', ')||'None')+line('Free villagers',stats(s).idle);
+  }else if(b.type==='cottage')html+=line('Village beds',s.villagers.length+' / '+stats(s).beds);
+  if(b.type==='hall')html+=command('village','Village overview','primary');
+  if(!t.fixed)html+=command('confirm',b.progress<1?'Cancel build':'Remove building');
+  return html;
+}
+
+export function panelContent(s,ui) {
+  const {idle,beds,happiness}=stats(s);
+  switch(ui.panel){
+    case 'build':return buildMenu(s);
+    case 'confirm':case 'detail':return inspect(s,ui);
+    case 'journal':{
+      const items=goals(s);
+      return heading(s.won?'A thriving village':'A home by the bay')
+        +p(s.won?'You reached all three goals. Keep building at your own pace.':
+          'Make room for new neighbors. Build a cottage for four more beds, then plant an orchard in a clearing.')
+        +items.map(g=>{
+          const met=s.won||g.value>=g.target;
+          return line((met?'✓ ':'')+g.label,met?'Done':g.value+' / '+g.target,met?'complete':'');
+        }).join('')+'<hr>'+p('Each dawn, everyone eats one food. A new villager joins if everyone ate and there’s a free bed.')
+        + command('build','Build','primary');
+    }
+    case 'supplies':
+      return heading('Village stores')+line(icon('food')+'Food',s.food)+line(icon('wood')+'Wood',s.wood)
+        +line(icon('stone')+'Stone',s.stone)+'<hr>'+p('Meals needed at dawn · '+s.villagers.length)
+        +p('Mark trees, boulders and berry bushes for gathering. Free villagers deliver the supplies to the hall.')
+        +command('gather','Gather resources','primary');
+    case 'village':
+      return heading('Willow Bay')+line(icon('people')+'Villagers',s.villagers.length+' / '+beds+' beds')
+        +line(icon('happy')+'Happiness',happiness+'%')
+        +line('Free to build and gather',idle)+'<hr>'
+        +p(s.hungry?s.hungry+' went hungry this morning. Staff the field or dock to grow your food supply.':'Select a workplace to assign villagers. Keep one free for building and gathering.')
+        +'<div class="roster">'+s.villagers.map(v=>'<button data-action="select-'+v.id+'">'+v.name+'<span class="muted">'+v.job+'</span></button>').join('')+'</div>';
+    case 'settings':
+      return heading('Settings')+p(ui.saveOK?'Progress saves in this browser.':'Browser storage unavailable. This game will last until you close the page.')
+        +line('Sound effects','<button data-action="sound">'+(ui.sound?'On':'Off')+'</button>')
+        +line('Full screen','<button data-action="fullscreen">'+(document.fullscreenElement?'Exit':'Enter')+'</button>')
+        +'<hr>'+p('Drag to move · Scroll to zoom<br>Q / E to orbit · Home to recenter<br>Space to pause · 1 / 2 / 3 for speed<br>B to build · R to turn a building<br>Esc to close a tool · F for full screen')
+        +command('restart','Start a new village');
+    case 'restart':
+      return heading('Start over?')+p('This replaces your village and all its progress.')
+        +'<footer>'+command('settings','Keep playing')+command('reset','Start over','danger')+'</footer>';
+    default:return '';
+  }
+}
+
+export function hint(ui){
+  const btn=(id,text)=>'<button data-action="'+id+'">'+text+'</button>';
+  const cancel=btn('close','Done');
+  if(ui.type)return '<strong>'+TYPES[ui.type].name+'</strong>'+(ui.error||'Click to place')+btn('rotate','Turn · R')+btn('close','Cancel');
+  if(ui.tool==='gather')return 'Select trees, rocks or berries. Click again to unmark.'+cancel;
+  if(ui.tool==='remove')return 'Select a building to remove'+cancel;
+  if(ui.tool==='path'||ui.tool==='erase')return (ui.tool==='path'?'Drag to draw a path':'Drag to erase paths')
+    + (ui.tool==='path'?btn('erase','Eraser'):btn('path','Draw'))+cancel;
+  return '';
+}

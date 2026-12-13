@@ -146,7 +146,7 @@ export function meadow(paths){
         m.gem(x,-.396,z,r*1.2,r*.727,r,'a39e9a',6,j);
         m.gem(x+r,-.464,z+.174,r*.73,r*.49,r*.69,'b4aa9e',5,j);
       }
-      if(d>.049 && rng()<.48)frond(m,x,0,z,rng()*.367+.24,'768c2c',rng);
+      if(d>.049 && Math.abs(x-5.2)>.93 && rng()<.48)frond(m,x,0,z,rng()*.367+.24,'768c2c',rng);
       continue;
     }
     const start=m.count;
