@@ -3,3 +3,7 @@ Original prompt: Build a game just like outlanders 2, especially the art style
 Willow Bay is an original desktop village builder. The brief calls for particular attention to the artwork. Use a hand-modeled low-poly landscape, an always-live game view and an illustrated HUD. Started from an empty repository. The local browser harness is an unchanged copy of the web game skill client in ignored output/ with Playwright beside it.
 
 The first terrain pass runs in Chromium. Checked the skill client's 1280 by 720 capture and state for the initial coast, roads and woodland. Opened extra building sites near the mill and northwest grove. Applied slope bias for shadow striping. Inspected thirteen original HUD icons at multiple sizes.
+
+Modeled a tiled village hall, cottages, a well and the windmill. The next skill capture confirms the forest no longer shows pronounced shadow stripes. The mill and hall need animation; add the remaining buildings, detail the grass and add the villagers.
+
+Added a fishing pier and boat, active production sites and a tested simulation of travel, delivery, staffing, gathering and growth. All 10 Node tests pass, including a complete day-three win and save round trip. The harbor screenshot shows an overly uniform landscape. Following the request for closer art direction, aim for a softer, cooler range of values, blue and red roofs, denser understory, expressive villagers, and changes of light. Keep every model original.

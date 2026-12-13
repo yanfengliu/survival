@@ -13,3 +13,12 @@ const camera={x:0,z:0,width:28,height:28*innerHeight/innerWidth,yaw:0,pitch:.69}
 window.advanceTime=()=>gpu.render(camera,0);
 window.render_game_to_text=()=>JSON.stringify({camera,nodes:world.nodes.length});
 window.advanceTime();
+import {buildings,animateBuilding} from './buildings.js';
+import {Mesh} from './mesh.js';
+const town=buildings(world.buildings);
+gpu.upload('houses',town.m,true);
+gpu.upload('houses-contact',town.soft,false,true);
+const f=new Mesh();
+for(const b of world.buildings)animateBuilding(f,b,0);
+gpu.upload('moving',f);
+window.advanceTime();

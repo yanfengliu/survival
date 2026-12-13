@@ -53,7 +53,7 @@ export function createWorld() {
   ].flatMap(p => sampleCurve(p));
 
   const rng = random(1985), nodes = [];
-  function add(type, x, z, size, variant) {
+  function add(type, x, z, size, variant = 0) {
     nodes.push({ id: 'n' + nodes.length, type, x, z, size, variant });
   }
   // Keep a few landmark trees near the houses and carve glades out of the woods.
